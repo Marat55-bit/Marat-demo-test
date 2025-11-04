@@ -7,12 +7,10 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
+
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
@@ -22,15 +20,10 @@ public class SeleniumDemoTest {
 
     @BeforeEach
     public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--remote-allow-origins=*");
-        driver = new ChromeDriver(options);
+        driver = new ChromeDriver();
         driver.manage().window().maximize();
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        driver.get("https://www.bing.com/");
-        ArrayList tabs = new ArrayList<> (driver.getWindowHandles());
-        if (tabs.size() > 1) driver.switchTo().window(tabs.get(1).toString());
-
+        driver.get("https://duckduckgo.com/");
     }
 
     @AfterEach
@@ -41,28 +34,28 @@ public class SeleniumDemoTest {
     @Test
     public void search() {
         String input = "Selenium";
-        WebElement searchField = driver.findElement(By.cssSelector("#sb_form_q"));
+        WebElement searchField = driver.findElement(By.cssSelector("#searchbox_input"));
         searchField.sendKeys(input);
         searchField.submit();
-        WebElement searchPageField = driver.findElement(By.cssSelector("#sb_form_q"));
+        WebElement searchPageField = driver.findElement(By.cssSelector("input#search_form_input"));
         assertEquals(input, searchPageField.getAttribute("value"));
     }
 
     @Test
-    public void search1(){
+    public void testFirstSearchResult() {
         String input = "Selenium";
-        WebElement searchField = driver.findElement(By.cssSelector("#sb_form_q"));
+        WebElement searchField = driver.findElement(By.cssSelector("#searchbox_input"));
         searchField.sendKeys(input);
         searchField.submit();
-        List<WebElement> results = driver.findElements((By.cssSelector("h2 > a[href]")));
-        clikElement(results, 0);
+        List<WebElement> result = driver.findElements(By.cssSelector("h2 > a > span"));
+        clickOnLink(result, 0);
         String expectedUrl = "https://www.selenium.dev/";
-        String actualUrl = driver.getCurrentUrl();
-        assertEquals(expectedUrl, actualUrl, "Открылась не та страница https://www.selenium.dev/");
+        String currentUrl = driver.getCurrentUrl();
+        assertEquals(expectedUrl, currentUrl, "Cсылка должна вести на selenium.dev!");
     }
 
-    public void clikElement(List<WebElement> results, int num){
-        results.get(num).click();
-        System.out.println("Кликнули по ссылке №" + num);
+    private void clickOnLink(List<WebElement> links, int index) {
+        links.get(index).click();
+        System.out.println("Кликаем по ссылке №" + index);
     }
 }
