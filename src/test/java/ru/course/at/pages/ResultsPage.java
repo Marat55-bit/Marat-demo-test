@@ -15,16 +15,12 @@ public class ResultsPage {
     @FindBy(css = "h2 > a > span")
     private List<WebElement> results;
 
-
     public void clickElement(int index) {
         results.get(index).click();
         System.out.println("Кликаем по ссылке №" + index);
-
     }
 
     public ResultsPage(WebDriver driver) {
         PageFactory.initElements(driver, this);
-
-
     }
 }
