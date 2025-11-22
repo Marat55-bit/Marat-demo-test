@@ -1,4 +1,4 @@
-package ru.course.at;
+package ru.course.at.tests;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -7,14 +7,15 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import ru.course.at.pages.MainPage;
+import ru.course.at.pages.ResultsPage;
 
 import java.time.Duration;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class SeleniumDemoTest {
+public class DuckduckgoSearchTest {
 
     private WebDriver driver;
 
@@ -32,30 +33,23 @@ public class SeleniumDemoTest {
     }
 
     @Test
-    public void search() {
+    public void searchResultsTests() {
         String input = "Selenium";
-        WebElement searchField = driver.findElement(By.cssSelector("#searchbox_input"));
-        searchField.sendKeys(input);
-        searchField.submit();
+        MainPage mp = new MainPage(driver);
+        mp.sendText(input);
         WebElement searchPageField = driver.findElement(By.cssSelector("input#search_form_input"));
         assertEquals(input, searchPageField.getAttribute("value"));
     }
 
     @Test
-    public void testFirstSearchResult() {
+    public void firstSearchResultsTests() {
         String input = "Selenium";
-        WebElement searchField = driver.findElement(By.cssSelector("#searchbox_input"));
-        searchField.sendKeys(input);
-        searchField.submit();
-        List<WebElement> result = driver.findElements(By.cssSelector("h2 > a > span"));
-        clickOnLink(result, 0);
+        MainPage mp = new MainPage(driver);
+        mp.sendText(input);
+        ResultsPage rp = new ResultsPage(driver);
+        rp.clickElement(0);
         String expectedUrl = "https://www.selenium.dev/";
         String currentUrl = driver.getCurrentUrl();
-        assertEquals(expectedUrl, currentUrl, "Cсылка должна вести на selenium.dev!");
-    }
-
-    private void clickOnLink(List<WebElement> links, int index) {
-        links.get(index).click();
-        System.out.println("Кликаем по ссылке №" + index);
+        assertEquals(expectedUrl, currentUrl);
     }
 }
